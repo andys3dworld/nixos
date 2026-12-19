@@ -6,8 +6,6 @@
       ./hardware-configuration.nix
       ../modules/nvidia.nix
       ../modules/base.nix
-      ../modules/kde.nix
-      ../modules/theming.nix
       ../modules/gaming.nix
       ../modules/dev-tools.nix
     #  ../modules/ai-tools.nix
