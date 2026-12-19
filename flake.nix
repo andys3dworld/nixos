@@ -15,9 +15,9 @@
         };
     in {
       nixosConfigurations = {
-        gaming = mkHost ./hosts/gaming;
-        desktop = mkHost ./hosts/desktop;
-        server = mkHost ./hosts/server;
+        gaming = mkHost ./hosts/gaming/configuration.nix;
+        #desktop = mkHost ./hosts/desktop/configuration.nix;
+        #server = mkHost ./hosts/server/configuration.nix;
       };
     };
 }

@@ -4,10 +4,10 @@
   imports =
     [
       ./hardware-configuration.nix
-      ../../modules/kde.nix
-      ../../modules/graphics.nix
-      ../../modules/audio.nix
-      ../../modules/theming.nix
+      ../../modules/base.nix
+      ../../modules/gaming.nix
+      ../../modules/dev-tools.nix
+    #  ../../modules/ai-tools.nix
     ];
   
   # Bootloader
@@ -15,7 +15,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Networking
-  networking.hostName = "nixos-gaming";
+  networking.hostName = "nixos-desktop";
   networking.networkmanager.enable = true;
 
   # Geographics
