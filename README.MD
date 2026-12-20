@@ -24,7 +24,9 @@ The enabled flake outputs are `nixosConfigurations.gaming`, `nixosConfigurations
 
 The gaming host enables unfree packages, Docker, Steam and other gaming tools, NVIDIA graphics support, and developer utilities. Home Manager is integrated into each host and intentionally configures the same normal user, `user`, across the homelab. Each host configuration must define that account, and `home/home.nix` contains its shared user environment.
 
-The desktop host additionally enables the AI module: Ollama with the ROCm package, Open WebUI on `127.0.0.1:8080`, and the Aider coding assistant. The Ollama models directory is managed by the service under `/var/lib/ollama` by default.
+The desktop host additionally enables the AI module: Ollama with the ROCm package, Open WebUI on `127.0.0.1:8080`, the Aider coding assistant, and Hermes Agent from its upstream flake. Hermes's browser dashboard and Kanban interface are enabled on `http://127.0.0.1:9119`. The Ollama models directory is managed by the service under `/var/lib/ollama` by default.
+
+AI service credentials are intentionally not stored in this repository. Configure Hermes credentials through `services.hermes-agent.environmentFiles` using a root-owned, mode-600 file or a secrets manager before relying on the gateway.
 
 ## Common commands
 
