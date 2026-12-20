@@ -3,9 +3,9 @@
 
 {
   environment.systemPackages = with pkgs; [
-    # codex
-    claude
-    hermes
+    codex
+    # claude
+    # hermes
     aider-chat
   ];
 
