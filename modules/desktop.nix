@@ -5,6 +5,7 @@
   services.xserver.enable = true;
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm.enable = true;
+  programs.firefox.enable = true;
 
   environment.systemPackages = with pkgs; [
     discord                  # Discord

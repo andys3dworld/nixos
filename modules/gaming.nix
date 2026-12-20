@@ -2,6 +2,8 @@
 { config, pkgs, ... }:
 
 {
+  programs.firefox.enable = true;
+
   # Eneable gpu support
   hardware.graphics = {
     enable = true;

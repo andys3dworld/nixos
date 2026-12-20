@@ -6,9 +6,14 @@
     home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, hermes-agent, ... }:
+  outputs = { nixpkgs, home-manager, hermes-agent, plasma-manager, ... }:
     let
       mkHost = { system, hostPath, enableHomeManager ? true }:
         nixpkgs.lib.nixosSystem {
@@ -21,6 +26,7 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
+              home-manager.sharedModules = [ plasma-manager.homeModules.plasma-manager ];
               # All homelab hosts intentionally share the same account.
               home-manager.users.user = import ./home/home.nix;
             }
