@@ -3,23 +3,47 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, ... }@inputs:
+  outputs = { nixpkgs, home-manager, ... }:
     let
-      mkHost = hostPath:
+      mkHost = { system, hostPath, enableHomeManager ? true }:
         nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ hostPath ];
+          inherit system;
+          modules = [ hostPath ] ++ nixpkgs.lib.optionals enableHomeManager [
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              # All homelab hosts intentionally share the same account.
+              home-manager.users.user = import ./home/home.nix;
+            }
+          ];
         };
     in {
       nixosConfigurations = {
-        gaming = mkHost ./hosts/gaming/configuration.nix;
-        #desktop = mkHost ./hosts/desktop/configuration.nix;
-        #server = mkHost ./hosts/server/configuration.nix;
+        gaming = mkHost {
+          system = "x86_64-linux";
+          hostPath = ./hosts/gaming/configuration.nix;
+        };
+
+        # Requires hosts/desktop/hardware-configuration.nix from the target machine.
+        desktop = mkHost {
+          system = "x86_64-linux";
+          hostPath = ./hosts/desktop/configuration.nix;
+        };
+
+        # Add hosts/server/hardware-configuration.nix before building this target.
+        server = mkHost {
+          # Change to "aarch64-linux" if the server hardware is ARM-based.
+          system = "x86_64-linux";
+          hostPath = ./hosts/server/default.nix;
+          enableHomeManager = false;
+        };
       };
     };
 }
 # sudo nix flake update
-# sudo nixos-rebuild switch --flake .#gaming-pc
+# sudo nixos-rebuild switch --flake .#gaming
