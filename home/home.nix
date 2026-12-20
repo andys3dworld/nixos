@@ -92,6 +92,61 @@
         ];
       }
     ];
+    desktop.widgets = [
+      {
+        systemMonitor = {
+          title = "CPU // LOAD";
+          showLegend = false;
+          displayStyle = "org.kde.ksysguard.barchart";
+          position = { horizontal = 1430; vertical = 70; };
+          size = { width = 430; height = 130; };
+          sensors = [
+            {
+              name = "cpu/all/usage";
+              color = "43,245,255";
+              label = "CPU";
+            }
+          ];
+        };
+      }
+      {
+        systemMonitor = {
+          title = "MEMORY // USED";
+          showLegend = false;
+          displayStyle = "org.kde.ksysguard.linechart";
+          position = { horizontal = 1430; vertical = 215; };
+          size = { width = 430; height = 130; };
+          sensors = [
+            {
+              name = "memory/physical/used";
+              color = "182,255,140";
+              label = "RAM";
+            }
+          ];
+        };
+      }
+      {
+        systemMonitor = {
+          title = "GPU // LOAD + VRAM";
+          showLegend = false;
+          displayStyle = "org.kde.ksysguard.linechart";
+          position = { horizontal = 1430; vertical = 360; };
+          size = { width = 430; height = 150; };
+          sensors = [
+            {
+              name = "gpu/gpu1/usage";
+              color = "255,79,216";
+              label = "GPU";
+            }
+            {
+              name = "gpu/gpu1/usedVram";
+              color = "255,157,92";
+              label = "VRAM";
+            }
+          ];
+        };
+      }
+    ];
     hotkeys.commands."launch-kitty" = {
       name = "Launch Kitty";
       key = "Meta+Alt+T";
@@ -100,6 +155,13 @@
     kwin = {
       edgeBarrier = 0;
       cornerBarrier = false;
+      effects = {
+        translucency.enable = true;
+        blur = {
+          enable = true;
+          strength = 6;
+        };
+      };
     };
   };
 
@@ -119,6 +181,7 @@
     fd
     ripgrep
     papirus-icon-theme
+    amdgpu_top
     # noto-fonts
     # noto-fonts-emoji
     # ttf-jetbrains-mono

@@ -26,6 +26,8 @@ The gaming host enables unfree packages, Docker, Steam and other gaming tools, N
 
 The desktop host additionally enables the AI module: Ollama with the ROCm package, Open WebUI on `127.0.0.1:8080`, the Aider coding assistant, and Hermes Agent from its upstream flake. Hermes's browser dashboard and Kanban interface are enabled on `http://127.0.0.1:9119`. The Ollama models directory is managed by the service under `/var/lib/ollama` by default.
 
+The Plasma desktop includes a vaporwave wallpaper, translucent/blurred KWin effects, neon Kitty and Starship styling, and desktop system-monitor widgets for CPU, memory, GPU load, and VRAM where KSystemStats exposes those sensors. `amdgpu_top` is also available for detailed AMD GPU telemetry.
+
 AI service credentials are intentionally not stored in this repository. Configure Hermes credentials through `services.hermes-agent.environmentFiles` using a root-owned, mode-600 file or a secrets manager before relying on the gateway.
 
 ## Common commands
