@@ -3,7 +3,7 @@
 
 {
   environment.systemPackages = with pkgs; [
-    codex
+    # codex
     claude
     hermes
     aider-chat

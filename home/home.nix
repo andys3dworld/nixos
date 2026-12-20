@@ -27,10 +27,10 @@
     fastfetch
     fd
     ripgrep
-    noto-fonts
-    noto-fonts-emoji
-    ttf-jetbrains-mono
-    ttf-firacode-nerd
-    ttf-cascadia-code-nerd
+    # noto-fonts
+    # noto-fonts-emoji
+    # ttf-jetbrains-mono
+    # ttf-firacode-nerd
+    # ttf-cascadia-code-nerd
   ];
 }
