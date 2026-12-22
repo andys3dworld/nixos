@@ -11,10 +11,7 @@
   ];
 
   networking.hostName = "nixos-server";
-
-  {
   networking.useDHCP = false;
-
   networking.interfaces.eno1 = {
     useDHCP = false;
     ipv4.addresses = [{
@@ -25,7 +22,6 @@
 
   networking.defaultGateway = "192.168.10.1";
   networking.nameservers = [ "192.168.10.225" "192.168.10.1" ];
-}
 
   programs.git.enable = true;
   programs.vim.enable = true;
