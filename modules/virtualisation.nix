@@ -9,6 +9,7 @@
     enable = true;
     openFirewall = true;
     plugins = [ pkgs.cockpit-machines ];
+    settings.WebService.AllowUnencrypted = true;
   };
 
   environment.systemPackages = with pkgs; [
