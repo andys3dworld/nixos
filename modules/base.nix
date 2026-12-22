@@ -42,6 +42,7 @@
     docker                   # Docker
     docker-compose           # Docker compose
     nmap                     # Network tools
+    gh                       # Github CLI
   ];
 
   security.rtkit.enable = true; # Real Time scheduling, pulse audio etc
