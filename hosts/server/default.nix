@@ -22,6 +22,9 @@
   networking.nameservers = [ "192.168.10.225,192.168.10.1" ];
 }
 
+  programs.git.enable = true;
+  programs.vim.enable = true;
+  
   services.openssh.enable = true;
   networking.firewall.allowedTCPPorts = [ 22 ];
 
