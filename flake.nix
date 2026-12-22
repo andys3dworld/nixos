@@ -49,7 +49,7 @@
         server = mkHost {
           # Change to "aarch64-linux" if the server hardware is ARM-based.
           system = "x86_64-linux";
-          hostPath = ./hosts/server/default.nix;
+          hostPath = ./hosts/server/configuration.nix;
           enableHomeManager = false;
         };
       };
