@@ -9,6 +9,7 @@
     enable = true;
     openFirewall = true;
     plugins = [ pkgs.cockpit-machines ];
+    allowed-origins = [ "http://192.168.10.202:9090" ];
     settings.WebService.AllowUnencrypted = true;
   };
 
