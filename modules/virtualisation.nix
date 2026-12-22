@@ -4,6 +4,7 @@
   # QEMU/KVM managed through libvirt. The host hardware configuration already
   # loads kvm-intel; libvirt provides the daemon and its default NAT network.
   virtualisation.libvirtd.enable = true;
+  virtualisation.libvirtd.dbus.enable = true;
 
   services.cockpit = {
     enable = true;
@@ -14,6 +15,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    cockpit-machines
     virt-viewer
   ];
 }
