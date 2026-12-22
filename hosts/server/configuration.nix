@@ -5,6 +5,7 @@
     # Add this file after generating it on the server hardware.
     ./hardware-configuration.nix
     ../../modules/base.nix
+    ../../modules/virtualisation.nix
     # ../../modules/ai-tools.nix
     # ../../modules/amd-rocm.nix
     # ../../modules/nvidia.nix
@@ -25,6 +26,9 @@
 
   programs.git.enable = true;
   programs.vim.enable = true;
+
+  # Allow the shared account to administer local libvirt virtual machines.
+  users.users.user.extraGroups = [ "libvirtd" ];
   
   services.openssh.enable = true;
   networking.firewall.allowedTCPPorts = [ 22 ];

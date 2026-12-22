@@ -1,115 +1,106 @@
-# NixOS system configurations
+# NixOS configurations
 
-This repository contains a Nix flake for managing the author's NixOS machines. It uses `nixpkgs` from the `nixos-26.11` channel and keeps host-specific settings separate from reusable system modules.
+This repository uses a Nix flake to manage three NixOS hosts. Shared system settings live in `modules/`, and the shared Home Manager configuration lives in `home/`.
+
+## Hosts
+
+| Flake target | Host file | Configuration |
+| --- | --- | --- |
+| `gaming` | `hosts/gaming/configuration.nix` | Plasma desktop, NVIDIA graphics, Steam and gaming tools, developer tools, and local AI services. |
+| `desktop` | `hosts/desktop/configuration.nix` | Plasma desktop, AMD graphics with ROCm, gaming and developer tools, and local AI services. |
+| `server` | `hosts/server/configuration.nix` | Headless NixOS server with SSH, QEMU/KVM, libvirt, and Cockpit VM management. The referenced `hosts/server/hardware-configuration.nix` must be generated before building. |
+
+All hosts are configured for `x86_64-linux` in `flake.nix`. The server target can be changed there if its hardware uses another architecture. Home Manager is enabled on the gaming and desktop hosts for the `user` account; it is disabled on the server.
 
 ## Repository layout
 
 ```text
-flake.nix                  Flake inputs and NixOS host definitions
-hosts/gaming/              Active gaming workstation configuration and hardware
-hosts/desktop/              Desktop host configuration with AMD/ROCm and gaming support
-hosts/server/               Headless server skeleton with SSH and Docker support
-modules/                   Reusable base, desktop, gaming, GPU, and developer modules
-home/                      Home Manager user configuration
-flake.lock                 Pinned flake input versions
+flake.nix                       Flake inputs and host outputs
+hosts/gaming/                   Gaming workstation configuration and hardware
+hosts/desktop/                  Desktop configuration and hardware
+hosts/server/                   Server configuration (hardware file needed)
+modules/base.nix                Shared user, networking, Docker, locale, and tools
+modules/virtualisation.nix      QEMU/KVM, libvirt, and Cockpit Machines web UI
+modules/desktop.nix             Plasma desktop, SDDM, and desktop utilities
+modules/gaming.nix              Steam, compatibility tools, and game settings
+modules/nvidia.nix              NVIDIA graphics and container support
+modules/amd-rocm.nix            AMD graphics and ROCm support
+modules/ai-tools.nix            Ollama, Open WebUI, Hermes Agent, and AI tools
+modules/dev-tools.nix           Development utilities
+home/home.nix                   Shared Home Manager programs and Plasma setup
+home/assets/                    Home Manager assets, including the wallpaper
+flake.lock                      Locked flake input revisions
 ```
 
-The enabled flake outputs are `nixosConfigurations.gaming`, `nixosConfigurations.desktop`, and `nixosConfigurations.server`. The desktop target imports AMD/ROCm and gaming support, but still needs its machine-specific `hosts/desktop/hardware-configuration.nix` before it can be built. The server has a headless SSH/Docker skeleton, uses `x86_64-linux` as a temporary platform setting, and still needs `hosts/server/hardware-configuration.nix`; AI and GPU modules are intentionally left commented there.
+The gaming and desktop hosts import `base.nix`, `desktop.nix`, `gaming.nix`, `dev-tools.nix`, and `ai-tools.nix`. Gaming additionally imports `nvidia.nix`; desktop imports `amd-rocm.nix`. The server imports `base.nix` and `virtualisation.nix`, enables OpenSSH, and adds the `user` account to the `libvirtd` group.
+
+After activating the server configuration, manage VMs in Cockpit at `https://<server-address>:9090` using a server account. The Machines plugin connects to the server's libvirt service. Log out and back in after activation so the new `libvirtd` group membership applies. Cockpit's service module opens its web port in the firewall.
+
+The AI module runs Ollama, Open WebUI at `127.0.0.1:8080`, and the Hermes dashboard at `127.0.0.1:9119`. The desktop selects the ROCm Ollama package. Hermes credentials are not stored in this repository; configure `services.hermes-agent.environmentFiles` with an appropriate secrets file on a host that needs credentials.
+
+The Home Manager configuration installs common shell and CLI tools, Kitty, Starship, and Plasma settings. It also installs the repository's `vaporwave-hacker.svg` wallpaper and configures desktop system-monitor widgets.
 
 ## Requirements
 
-- A NixOS system with flakes and the `nix-command` feature enabled.
-- This checkout available on the machine being configured.
-- Root privileges for commands that change the system.
-
-The gaming host enables unfree packages, Docker, Steam and other gaming tools, NVIDIA graphics support, and developer utilities. Home Manager is integrated into each host and intentionally configures the same normal user, `user`, across the homelab. Each host configuration must define that account, and `home/home.nix` contains its shared user environment.
-
-The desktop host additionally enables the AI module: Ollama with the ROCm package, Open WebUI on `127.0.0.1:8080`, the Aider coding assistant, and Hermes Agent from its upstream flake. Hermes's browser dashboard and Kanban interface are enabled on `http://127.0.0.1:9119`. The Ollama models directory is managed by the service under `/var/lib/ollama` by default.
-
-The Plasma desktop includes a vaporwave wallpaper, translucent/blurred KWin effects, neon Kitty and Starship styling, and desktop system-monitor widgets for CPU, memory, GPU load, and VRAM where KSystemStats exposes those sensors. SDDM keeps the Breeze login UI but uses the same vaporwave wallpaper for a consistent pre- and post-login look. `amdgpu_top` is also available for detailed AMD GPU telemetry.
-
-AI service credentials are intentionally not stored in this repository. Configure Hermes credentials through `services.hermes-agent.environmentFiles` using a root-owned, mode-600 file or a secrets manager before relying on the gateway.
+- NixOS with flakes enabled (`nix-command` and `flakes` are enabled by the base module).
+- This repository available on the target machine.
+- Root privileges to activate a system configuration.
+- A generated hardware configuration for the server before building that target.
 
 ## Common commands
 
-Run these from the repository root.
+Run commands from the repository root.
 
-Inspect the available outputs:
+Show flake outputs:
 
 ```sh
 nix flake show
 ```
 
-Evaluate the flake and run its checks:
+Evaluate the flake:
 
 ```sh
 nix flake check
 ```
 
-Build the gaming system without activating it:
+Build a host without activating it:
 
 ```sh
 nix build .#nixosConfigurations.gaming.config.system.build.toplevel
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
-Apply the gaming configuration and make it the current booted system:
+Apply a host configuration:
 
 ```sh
 sudo nixos-rebuild switch --flake .#gaming
-```
-
-Apply the desktop configuration:
-
-```sh
 sudo nixos-rebuild switch --flake .#desktop
+sudo nixos-rebuild switch --flake .#server
 ```
 
-Build and select it for the next boot only:
+To build or activate the server, first generate `hosts/server/hardware-configuration.nix` on the server and add it to the repository.
+
+Other useful rebuild modes:
 
 ```sh
-sudo nixos-rebuild boot --flake .#gaming
+sudo nixos-rebuild boot --flake .#gaming  # Select for the next boot
+sudo nixos-rebuild test --flake .#gaming  # Activate for this boot only
+sudo nixos-rebuild switch --rollback      # Return to the previous generation
 ```
 
-Try the configuration for the current boot without making it the default boot entry:
-
-```sh
-sudo nixos-rebuild test --flake .#gaming
-```
-
-Update the pinned `nixpkgs` input, then review the resulting `flake.lock` change:
+Update the locked inputs and review the resulting `flake.lock` changes:
 
 ```sh
 nix flake update
 ```
 
-To roll back to the previous generation after an activation, use:
+If flakes are not enabled for the current Nix invocation, add `--extra-experimental-features 'nix-command flakes'` to the Nix command.
 
-```sh
-sudo nixos-rebuild switch --rollback
-```
+## Adding a host
 
-If flakes are not enabled globally on the machine yet, prefix commands with:
+1. Generate the new machine's `hardware-configuration.nix` under `hosts/<name>/`.
+2. Add a host configuration that imports the hardware file and required modules.
+3. Add a `nixosConfigurations.<name>` entry in `flake.nix`, selecting the correct system architecture.
+4. Evaluate and build the new target before activating it with `nixos-rebuild`.
 
-```sh
---extra-experimental-features 'nix-command flakes'
-```
-
-For example:
-
-```sh
-sudo nixos-rebuild switch --flake .#gaming --extra-experimental-features 'nix-command flakes'
-```
-
-## Adding or enabling a host
-
-1. Add or generate the host's `hardware-configuration.nix` under `hosts/<name>/`.
-2. Create its host configuration and import the modules it needs.
-3. Add an entry to `nixosConfigurations` in `flake.nix`, for example:
-
-   ```nix
-   desktop = mkHost ./hosts/desktop/configuration.nix;
-   ```
-
-4. Validate and apply it with `nix flake check` and `sudo nixos-rebuild switch --flake .#desktop`.
-
-Hardware configuration files are machine-specific and should generally be regenerated with `nixos-generate-config` when moving this setup to new hardware.
+Hardware configuration files are machine-specific. Regenerate them when moving a host configuration to different hardware.
