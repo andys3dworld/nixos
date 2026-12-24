@@ -52,6 +52,12 @@
           hostPath = ./hosts/server/configuration.nix;
           enableHomeManager = false;
         };
+
+        backup-server = mkHost {
+          system = "x86_64-linux";
+          hostPath = ./hosts/backup-server/configuration.nix;
+          enableHomeManager = false;
+        };
       };
     };
 }
